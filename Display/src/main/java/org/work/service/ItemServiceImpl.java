@@ -4,6 +4,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.work.Dto.ItemDto;
+import org.work.Exception.CustomException.DuplicateItemException;
+import org.work.Exception.CustomException.ResourceNotFoundException;
 import org.work.entity.Item;
 import org.work.repo.InputRepo;
 
@@ -26,14 +28,14 @@ public class ItemServiceImpl implements itemService{
     @Override
     public String registerItem(ItemDto dto) {
         if (dto.getName() == null) {
-           return "name is null";
+           throw new ResourceNotFoundException("the item is not provided" );
         }
 
         if(dto.getImage() == null || dto.getImage().isEmpty()){ //used the .isEmpty() on the image as the image is not null to look it's component
-            return "image is empty";
+            throw new ResourceNotFoundException("Image not found");
         }
         if(!itemRepo.findByName(dto.getName()).isEmpty()){
-            return "name already exists";
+            throw new DuplicateItemException("the item : "+ dto.getName() +"already registered" );
         }
         System.out.println(dto.getName());
         System.out.println(dto.getDescription());
@@ -69,17 +71,15 @@ public class ItemServiceImpl implements itemService{
 
     @Override
     public void deleteItem(Long itemId){
-        Item item = itemRepo.findByItemId(itemId).orElseThrow(()-> new RuntimeException("null"));
-        if(item != null){
-           itemRepo.deleteById(itemId);
-            System.out.println("item deleted");
-        }
-        System.out.println("item not found");
+        Item item = itemRepo.findByItemId(itemId).orElseThrow(()-> new ResourceNotFoundException("item not found through itemID"));
+        itemRepo.deleteById(itemId);
+        System.out.println("item deleted");
     }
+
 
     @Override
    public  String updateItem(Long itemId, ItemDto dto){
-        Item foundItem = itemRepo.findByItemId(itemId).orElseThrow(()->new RuntimeException("null"));
+        Item foundItem = itemRepo.findByItemId(itemId).orElseThrow(()->new ResourceNotFoundException("Item not found"));
 
             foundItem.setDescription(dto.getDescription());
             foundItem.setName(dto.getName());

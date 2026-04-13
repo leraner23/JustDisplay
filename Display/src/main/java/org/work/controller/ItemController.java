@@ -31,7 +31,7 @@ public class ItemController {
             List<Item> items = itemService.showAllItem();
             return ResponseEntity.ok(items);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad Request from server"+ e.getMessage());
+            return  ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad Request from server"+ e.getMessage());
         }
     }
 
@@ -63,12 +63,12 @@ public class ItemController {
     }
 
     @DeleteMapping("/item-delete/{itemId}")
-    public Boolean deleteItem(@PathVariable Long itemId) {
+    public ResponseEntity<?> deleteItem(@PathVariable Long itemId) {
         try {
             itemService.deleteItem(itemId);
-            return true;
+            return ResponseEntity.ok().body("Item deleted successful");
         } catch (Exception e) {
-            return false;
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
 
